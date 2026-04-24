@@ -1,0 +1,181 @@
+# ============================================================
+#  MarketPulse — US 美股每日情报 config
+# ============================================================
+
+# --- 时间窗口 -------------------------------------------------
+# 回看多少小时。日报跑一次(北京 08:00)，覆盖过去 24h。
+lookback_hours: 24
+timezone: "Asia/Shanghai"
+
+# --- 自选股 (watchlist) ---------------------------------------
+# 任何来源提到立即推送，不看板块共振。
+# 格式：TICKER: 中文名 (用于摘要)
+watchlist:
+  ARM:  "Arm 控股"
+  INTC: "英特尔"
+  AMD:  "AMD"
+  UNH:  "联合健康"
+  AAPL: "苹果"
+  GOOG: "谷歌"
+  MU:   "美光"
+  DRAM: "Roundhill 存储 ETF"
+  TSLA: "特斯拉"
+  MSFT: "微软"
+  SNDK: "闪迪"
+  TXN:  "德州仪器"
+  OKLO: "Oklo (核电)"
+
+# --- 板块定义 -------------------------------------------------
+# 用于识别板块异动。同一个 ticker 可属多个板块，这是特性。
+# 当某板块 ≥ sector_heat_threshold 只票当日被新闻命中 → 推送板块热度。
+sectors:
+  semiconductor:        # 宽口径芯片
+    name_cn: "半导体"
+    etf: SMH
+    tickers: [NVDA, AMD, TSM, AVGO, INTC, AMAT, ASML, LRCX, KLAC, MRVL, QCOM, TXN, ARM, MU]
+  ai_infra:             # AI 基建（算力/服务器/散热/电源）
+    name_cn: "AI 基建"
+    etf: ~              # 无合适 ETF
+    tickers: [NVDA, SMCI, DELL, ANET, VRT, MOD, NBIS, CRWV]
+  ai_software:          # AI 软件应用
+    name_cn: "AI 软件"
+    etf: ~
+    tickers: [PLTR, MSFT, META, GOOGL, GOOG, CRM, NOW, AI, SNOW]
+  optical:              # 光模块
+    name_cn: "光模块"
+    etf: ~
+    tickers: [CIEN, COHR, LITE, AAOI, FN, INFN]
+  memory:               # 存储
+    name_cn: "存储"
+    etf: DRAM
+    tickers: [MU, WDC, STX, SNDK]
+  energy_oil:           # 传统油气
+    name_cn: "油气"
+    etf: XLE
+    tickers: [XOM, CVX, COP, SLB, OXY, EOG]
+  energy_power:         # AI 用电 / 核电 / IPP
+    name_cn: "电力/核电"
+    etf: ~
+    tickers: [VST, CEG, NRG, TLN, NEE, BE, OKLO, SMR]
+
+# ≥ N 只票当日命中算板块异动
+sector_heat_threshold: 3
+# 板块 ETF 单日涨跌幅 ≥ X% 也算异动
+sector_etf_move_pct: 2.0
+
+# --- 跨源共振 -------------------------------------------------
+# 某 ticker 被 ≥ N 个来源提到才算"跨源热点"。源多阈值高。
+cross_source_threshold: 2
+
+# --- 宏观/监管关键词 ------------------------------------------
+# 命中任意一个 → 单独归入 "⚠️ 宏观/事件" 段
+macro_keywords_en:
+  # 货币政策
+  - Fed
+  - FOMC
+  - rate cut
+  - rate hike
+  - inflation
+  - CPI
+  - PPI
+  - PCE
+  - jobs report
+  - nonfarm
+  - unemployment
+  # 贸易/地缘
+  - tariff
+  - sanction
+  - export control
+  - China trade
+  # 监管/司法
+  - SEC
+  - DOJ
+  - antitrust
+  - lawsuit
+  - subpoena
+  - investigation
+  - indictment
+  # 交易事件
+  - halt
+  - delisting
+  - downgrade
+  - upgrade
+  - guidance cut
+  - guidance raise
+  - acquires
+  - acquisition
+  - merger
+  - takeover
+  - buyback
+  - split
+  - IPO
+  - earnings beat
+  - earnings miss
+  - profit warning
+
+# --- 数据源 ---------------------------------------------------
+sources:
+  rss:
+    enabled: true
+    # 这些源提供标题 + 摘要，不触发反爬。付费墙站点也只拿标题。
+    feeds:
+      - { name: "Yahoo Finance",              url: "https://finance.yahoo.com/news/rssindex" }
+      - { name: "CNBC Top News",              url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114" }
+      - { name: "CNBC Markets",               url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839135" }
+      - { name: "CNBC Earnings",              url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069" }
+      - { name: "MarketWatch Top",            url: "https://www.marketwatch.com/rss/topstories" }
+      - { name: "MarketWatch RealTime",       url: "https://www.marketwatch.com/rss/realtimeheadlines" }
+      - { name: "SeekingAlpha Market News",   url: "https://seekingalpha.com/market_currents.xml" }
+      - { name: "FT Companies (titles only)", url: "https://www.ft.com/companies?format=rss" }
+      - { name: "Benzinga",                   url: "https://www.benzinga.com/feed" }
+      - { name: "Investing.com",              url: "https://www.investing.com/rss/news.rss" }
+
+  yfinance:
+    enabled: true
+    # 跑 movers / 板块 ETF 涨跌 / watchlist 盘前盘后
+    top_movers_n: 10     # 涨跌幅榜各取前 N
+    min_market_cap_usd: 2_000_000_000   # 过滤仙股噪音
+
+  reddit:
+    # 默认关闭：Reddit 2024 起对匿名 .json 全面 403，需注册 OAuth app 才能稳定拉取。
+    # 想启用的话：reddit.com/prefs/apps 新建 "script" 应用 → 把 client_id/secret 存 .env
+    # 然后在 fetchers/reddit.py 切成 OAuth 流程（现版本是 anonymous，基本都失败）。
+    # RSS + Twitter 的覆盖已经足够，Reddit 不是必需。
+    enabled: false
+    user_agent: "marketpulse/0.1 (personal daily digest)"
+    subreddits: [wallstreetbets, stocks, investing]
+    top_n_per_sub: 15
+
+  finnhub:
+    enabled: true         # 没 FINNHUB_KEY 环境变量会自动跳过
+    category: general     # general | forex | crypto | merger
+    max_items: 30
+
+  twitter:
+    enabled: true         # 没 TWITTERAPI_IO_KEY 会自动跳过
+    # 新闻/宏观账号。你可以继续往后加。
+    accounts:
+      - DeItaone          # Walter Bloomberg - 第一时间头条
+      - unusual_whales    # 期权异动 + 宏观
+      - zerohedge         # 宏观/争议性快讯
+      - FirstSquawk       # 全球突发
+      - CNBCnow           # CNBC 实时头条
+      - Reuters           # 路透
+      - WSJmarkets        # WSJ 市场
+      - business          # Bloomberg main handle
+    max_tweets_per_account: 40
+
+# --- AI 中文要点（Gemini） ----------------------------------
+summarize:
+  # 用 Gemini 批量把推送里的英文新闻压成 1 行中文要点。
+  # 需要 .env 设置 GOOGLE_API_KEY。没有 key 会自动跳过，新闻只显示英文。
+  enabled: true
+  # flash-lite：免费额度最大 (1000 req/day)，不容易 503，1 行中文要点完全够用。
+  # flash：质量更高但高峰期常 503。flash-lite → flash 的 fallback 链已内置。
+  model: "gemini-2.5-flash-lite"
+
+# --- 推送 ----------------------------------------------------
+notify:
+  max_news_per_section: 8     # 每个 section 最多几条新闻
+  show_top_movers: true
+  show_sector_etfs: true

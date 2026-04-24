@@ -1,0 +1,6 @@
+requests>=2.31.0
+PyYAML>=6.0.1
+python-dotenv>=1.0.0
+feedparser>=6.0.11
+yfinance>=0.2.50
+google-genai>=1.0.0
